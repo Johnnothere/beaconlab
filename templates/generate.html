@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}New Token · BEACONLAB{% endblock %}
+{% block content %}
+
+<form method="POST" class="gen-layout" enctype="multipart/form-data" id="genform">
+<input type="hidden" name="mode" id="mode-field" value="create">
+
+<!-- LEFT RAIL: metadata -->
+<aside class="gen-aside">
+  <div class="gen-aside-head">
+    <span class="gen-step">01</span>
+    <h2>CASE DETAILS</h2>
+  </div>
+
+  <div class="gen-fields">
+    <label class="gen-label">
+      <span>Label</span>
+      <input name="label" placeholder="Iran hacktivist test #1" required autocomplete="off">
+    </label>
+    <label class="gen-label">
+      <span>Target <span class="opt">optional</span></span>
+      <input name="target" placeholder="who / what this is for" autocomplete="off">
+    </label>
+    <label class="gen-label">
+      <span>Analyst note <span class="opt">optional</span></span>
+      <textarea name="note" rows="2" placeholder="chain of custody, hypothesis..."></textarea>
+    </label>
+  </div>
+
+  <div class="gen-aside-head" style="margin-top:20px;">
+    <span class="gen-step">02</span>
+    <h2>DELIVERY</h2>
+  </div>
+
+  <div class="mode-row">
+    <button type="button" class="mode-btn active" data-mode="create">
+      <span class="mode-icon">✦</span>
+      <span class="mode-text">
+        <b>Create new</b>
+        Generate a fresh lure
+      </span>
+    </button>
+    <button type="button" class="mode-btn" data-mode="inject">
+      <span class="mode-icon">⊕</span>
+      <span class="mode-text">
+        <b>Inject existing</b>
+        Add beacons to your HTML
+      </span>
+    </button>
+  </div>
+
+  <div id="create-fields" class="gen-subfields">
+    <label class="gen-label">
+      <span>Cover story</span>
+      <select name="cover">
+        <option value="invoice">Invoice</option>
+        <option value="docshare">Shared Document</option>
+        <option value="meeting">Meeting Notes</option>
+        <option value="blank">Blank / minimal</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="inject-fields" class="gen-subfields" style="display:none;">
+    <label class="gen-label">
+      <span>Upload HTML file</span>
+      <input type="file" name="source_html" accept=".html,.htm,text/html"
+             onchange="checkFileSize(this)">
+      <small class="gen-hint">Max 500 KB. Original content preserved.</small>
+    </label>
+    <div id="file-err" class="gen-err" style="display:none;"></div>
+  </div>
+
+  <div class="gen-submit">
+    <button class="btn btn-primary btn-full" type="submit" id="submit-btn">
+      GENERATE HTML →
+    </button>
+    <a class="btn btn-ghost btn-full" href="{{ url_for('dashboard') }}">cancel</a>
+  </div>
+</aside>
+
+<!-- RIGHT: beacon selector -->
+<main class="gen-main">
+  <div class="gen-main-head">
+    <span class="gen-step">03</span>
+    <h2>BEACON TECHNIQUES</h2>
+    <label class="master-toggle">
+      <input type="checkbox" id="select-all"> SELECT ALL
+    </label>
+  </div>
+
+  <div class="beacon-selected-bar">
+    <span id="sel-count">2</span> technique<span id="sel-plural">s</span> selected
+  </div>
+
+  {% for group_label, items in token_groups %}
+  <div class="bgroup">
+    <div class="bgroup-head">
+      <div class="bgroup-meta">
+        <span class="bgroup-num">{{ loop.index }}</span>
+        <span class="bgroup-label">{{ group_label }}</span>
+      </div>
+      <label class="bgroup-all">
+        <input type="checkbox" class="grp-master" data-grp="{{ loop.index }}"> all
+      </label>
+    </div>
+    <div class="bgroup-grid">
+      {% for key, desc in items %}
+      <label class="bcard {% if key in ['img_pixel','js_fingerprint'] %}bcard-on{% endif %}"
+             data-grp="{{ loop.index0 + 1 }}">
+        <input type="checkbox" name="beacons" value="{{ key }}"
+               {% if key in ['img_pixel','js_fingerprint'] %}checked{% endif %}>
+        <div class="bcard-body">
+          <div class="bcard-top">
+            <span class="bcard-key">{{ key }}</span>
+            {% if key == 'geo_watch' %}
+            <span class="bcard-badge bcard-badge-geo">PROMPT</span>
+            {% elif 'JavaScript' in desc or 'JS' in desc or 'Needs JS' in desc %}
+            <span class="bcard-badge bcard-badge-js">JS</span>
+            {% else %}
+            <span class="bcard-badge bcard-badge-passive">PASSIVE</span>
+            {% endif %}
+          </div>
+          <p class="bcard-desc">{{ desc }}</p>
+        </div>
+        <div class="bcard-check">✓</div>
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  {% if error %}
+  <div class="gen-err-block">{{ error }}</div>
+  {% endif %}
+</main>
+</form>
+
+<script>
+(function() {
+  // Mode toggle
+  document.querySelectorAll('.mode-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.mode-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var mode = btn.getAttribute('data-mode');
+      document.getElementById('mode-field').value = mode;
+      document.getElementById('create-fields').style.display = mode === 'create' ? 'block' : 'none';
+      document.getElementById('inject-fields').style.display  = mode === 'inject'  ? 'block' : 'none';
+    });
+  });
+
+  // File size check
+  window.checkFileSize = function(input) {
+    var err = document.getElementById('file-err');
+    if (input.files[0] && input.files[0].size > 512000) {
+      err.textContent = 'File too large (' + Math.round(input.files[0].size/1024) + ' KB). Max 500 KB.';
+      err.style.display = 'block';
+      input.value = '';
+    } else { err.style.display = 'none'; }
+  };
+
+  var allChecks = document.querySelectorAll('input[name="beacons"]');
+  var masterCb  = document.getElementById('select-all');
+
+  function updateCount() {
+    var n = document.querySelectorAll('input[name="beacons"]:checked').length;
+    document.getElementById('sel-count').textContent = n;
+    document.getElementById('sel-plural').textContent = n === 1 ? '' : 's';
+  }
+
+  // Card toggle
+  allChecks.forEach(function(cb) {
+    var card = cb.closest('.bcard');
+    cb.addEventListener('change', function() {
+      card.classList.toggle('bcard-on', cb.checked);
+      syncGroupMaster(card.getAttribute('data-grp'));
+      syncMaster();
+      updateCount();
+    });
+  });
+
+  // Group master
+  document.querySelectorAll('.grp-master').forEach(function(gm) {
+    gm.addEventListener('change', function() {
+      var g = gm.getAttribute('data-grp');
+      document.querySelectorAll('.bcard[data-grp="' + g + '"] input[name="beacons"]')
+        .forEach(function(c){
+          c.checked = gm.checked;
+          c.closest('.bcard').classList.toggle('bcard-on', gm.checked);
+        });
+      syncMaster(); updateCount();
+    });
+  });
+
+  // Master
+  masterCb.addEventListener('change', function() {
+    allChecks.forEach(function(c){
+      c.checked = masterCb.checked;
+      c.closest('.bcard').classList.toggle('bcard-on', masterCb.checked);
+    });
+    document.querySelectorAll('.grp-master').forEach(function(gm){ gm.checked = masterCb.checked; });
+    updateCount();
+  });
+
+  function syncGroupMaster(g) {
+    var groupCbs = document.querySelectorAll('.bcard[data-grp="' + g + '"] input[name="beacons"]');
+    var allOn = Array.from(groupCbs).every(function(c){ return c.checked; });
+    var gm = document.querySelector('.grp-master[data-grp="' + g + '"]');
+    if (gm) gm.checked = allOn;
+  }
+  function syncMaster() {
+    masterCb.checked = Array.from(allChecks).every(function(c){ return c.checked; });
+  }
+
+  updateCount();
+})();
+</script>
+{% endblock %}

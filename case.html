@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}{{ token.token_id }} · BEACONLAB{% endblock %}
+{% block content %}
+
+<section class="panel case-hdr">
+  <div class="panel-head">
+    <div>
+      <div class="mono dim small">{{ token.token_id }}</div>
+      <h1>{{ token.label or 'Untitled' }}</h1>
+    </div>
+    <div class="panel-actions">
+      <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">↓ .html</a>
+      <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">back</a>
+    </div>
+  </div>
+  <div class="case-meta-row">
+    <span><b>Target</b> {{ token.target or '—' }}</span>
+    <span><b>Cover</b> {{ token.cover }}</span>
+    <span><b>Created</b> <span class="mono">{{ token.created_at[:16].replace('T',' ') }} UTC</span></span>
+    <span><b>Beacons</b> <span class="mono">{{ token.beacons.split(',')|length }}</span></span>
+    <span><b>Opens</b> <span class="pill {{ 'pill-hot' if sessions else 'pill-cold' }}">{{ sessions|length }}</span></span>
+  </div>
+</section>
+
+<section class="panel panel-deploy">
+  <div class="deploy-row">
+    <div>
+      <div class="deploy-label">SHARE LINK</div>
+      <div class="deploy-url mono small">
+        <a href="{{ preview_url }}" target="_blank">{{ preview_url }}</a>
+        <span class="copy-btn" onclick="cp('{{ preview_url }}')">copy</span>
+      </div>
+      <div class="dim small" style="margin-top:4px">Works on any device including phone · AirDrop: send this link, not the downloaded file</div>
+    </div>
+    <div class="deploy-right">
+      <button class="btn btn-primary" onclick="testHit()">▶ test hit</button>
+      <div id="test-st" class="mono small dim"></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>OPENS <span class="dim">— {{ sessions|length }}</span></h2>
+    <div class="mono small dim">auto-refresh 15s</div>
+  </div>
+
+  {% if sessions %}
+    {% for s in sessions %}
+    <article class="scard {% if s.is_bot %}scard-bot{% endif %}">
+
+      <div class="scard-head">
+        <span class="scard-num">#{{ loop.index }}</span>
+        <span class="mono dim" style="font-size:12px">{{ s.ts_first[:19]|replace('T',' ') }} UTC</span>
+        <span class="scard-loc">{% if s.geo.city %}{{ s.geo.city }}, {{ s.geo.country }}{% else %}{{ s.ip }}{% endif %}</span>
+        {% if s.is_bot %}<span class="bot-badge">BOT</span>{% endif %}
+        <div class="scard-types">{% for t in s.types %}<span class="tag tag-{{ t }}">{{ t }}</span>{% endfor %}</div>
+      </div>
+
+      <div class="scard-grid">
+        <div class="sg-cell"><div class="sg-label">IP</div><div class="mono nowrap">{{ s.ip }}</div></div>
+        {% if s.geo.city %}
+        <div class="sg-cell">
+          <div class="sg-label">LOCATION</div>
+          <div class="nowrap">{{ s.geo.city }}, {{ s.geo.country }}</div>
+          {% if s.geo.lat %}<div class="mono small dim nowrap">{{ s.geo.lat }}, {{ s.geo.lon }}</div>{% endif %}
+        </div>
+        {% endif %}
+        {% if s.geo.isp %}
+        <div class="sg-cell">
+          <div class="sg-label">ISP</div>
+          <div class="nowrap">{{ s.geo.isp[:28] }}</div>
+          <div class="mono small dim nowrap">{{ s.geo.asn }}</div>
+        </div>
+        {% endif %}
+        {% if s.ua_parsed %}
+        <div class="sg-cell">
+          <div class="sg-label">BROWSER</div>
+          <div class="nowrap">{{ s.ua_parsed.browser }} {{ s.ua_parsed.browser_version[:6] }}</div>
+          <div class="dim small nowrap">{{ s.ua_parsed.os }} · {{ s.ua_parsed.device }}</div>
+        </div>
+        {% endif %}
+        <div class="sg-cell">
+          <div class="sg-label">LANGUAGE</div>
+          <div class="mono small nowrap">{{ (s.lang or '—').split(',')[0] }}</div>
+        </div>
+        <div class="sg-cell">
+          <div class="sg-label">SIGNALS</div>
+          <div>{{ s.hit_count }} hit{{ 's' if s.hit_count != 1 else '' }}</div>
+        </div>
+      </div>
+
+      {# --- Render each signal type ONCE using s.signals (deduplicated) --- #}
+
+      {% set sig = s.signals %}
+
+      {% if 'locale' in sig %}{% set h = sig['locale'] %}{% set ep = h.extra_parsed %}
+      <div class="sig-row">
+        <div class="sig-label">LOCALE</div>
+        <div class="sig-chips">
+          {% if ep.tz %}<span class="schip">{{ ep.tz }}</span>{% endif %}
+          {% if ep.off is not none %}<span class="schip">UTC{{ '+' if ep.off < 0 else '-' }}{{ (ep.off|abs)//60 }}h</span>{% endif %}
+          {% if ep.lc %}<span class="schip">{{ ep.lc }}</span>{% endif %}
+          {% if ep.cal and ep.cal != 'gregory' %}<span class="schip">{{ ep.cal }}</span>{% endif %}
+        </div>
+      </div>{% endif %}
+
+      {% if 'screen_res' in sig %}{% set h = sig['screen_res'] %}{% set ep = h.extra_parsed %}
+      <div class="sig-row">
+        <div class="sig-label">SCREEN</div>
+        <div class="sig-chips">
+          {% if ep.w %}<span class="schip">{{ ep.w }}×{{ ep.h }}</span>{% endif %}
+          {% if ep.iw %}<span class="schip">{{ ep.iw }}×{{ ep.ih }} win</span>{% endif %}
+          {% if ep.cd %}<span class="schip">{{ ep.cd }}-bit</span>{% endif %}
+          {% if ep.dpr %}<span class="schip">{{ ep.dpr }}× DPR</span>{% endif %}
+        </div>
+      </div>{% endif %}
+
+      {% if 'js_fingerprint' in sig %}{% set h = sig['js_fingerprint'] %}{% set ep = h.extra_parsed %}
+      <div class="sig-row">
+        <div class="sig-label">FINGERPRINT</div>
+        <div class="sig-chips">
+          {% if ep.wv %}<span class="schip">{{ ep.wv[:24] }}</span>{% endif %}
+          {% if ep.wr %}<span class="schip">{{ ep.wr[:32] }}</span>{% endif %}
+          {% if ep.hc %}<span class="schip">{{ ep.hc }} cores</span>{% endif %}
+          {% if ep.dm %}<span class="schip">{{ ep.dm }}GB RAM</span>{% endif %}
+          {% if ep.cv %}<span class="schip mono">{{ ep.cv[:12] }}…</span>{% endif %}
+          {% if not ep.wv and not ep.wr %}<span class="schip schip-dim">no GPU data</span>{% endif %}
+          <span class="schip schip-dim" style="cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">▶ raw</span>
+          <pre class="fp-pre" style="display:none;position:absolute;z-index:10;min-width:320px;max-width:500px">{{ ep|tojson(indent=2) }}</pre>
+        </div>
+      </div>{% endif %}
+
+      {% if 'behavioral' in sig %}{% set h = sig['behavioral'] %}{% set ep = h.extra_parsed %}
+      <div class="sig-row">
+        <div class="sig-label">BEHAVIOUR</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+            <span class="schip">{{ (ep.ms or 0) // 1000 }}s dwell</span>
+            <span class="schip">{{ ep.mv or 0 }} moves</span>
+            <span class="schip">{{ ep.cl or 0 }} clicks</span>
+            <span class="schip">{{ ep.ky or 0 }} keys</span>
+            <span class="schip">{{ ep.sc or 0 }}% scroll</span>
+            {% if ep.fin %}<span class="schip schip-dim">final</span>{% else %}<span class="schip schip-dim">live</span>{% endif %}
+          </div>
+          {% set pt = ep.get('pt',[]) %}
+          {% if pt and pt|length > 1 %}
+          <canvas class="trail-canvas" width="280" height="80" data-pts="{{ pt|tojson }}"></canvas>
+          {% endif %}
+        </div>
+      </div>{% endif %}
+
+      {% if 'webrtc_leak' in sig %}{% set h = sig['webrtc_leak'] %}{% set ips = h.extra_parsed.get('ips',[]) %}
+      {% if ips %}
+      <div class="sig-row sig-webrtc">
+        <div class="sig-label">WEBRTC</div>
+        <div class="sig-chips">
+          {% for ip in ips %}<span class="schip schip-hot">{{ ip }}</span>{% endfor %}
+        </div>
+      </div>{% endif %}{% endif %}
+
+      {% if 'port_scan' in sig %}{% set res = sig['port_scan'].extra_parsed.get('results',[]) %}
+      {% if res %}
+      <div class="sig-row sig-ports">
+        <div class="sig-label">PORTS</div>
+        <div class="sig-chips">
+          {% for p in res %}<span class="schip {{ 'schip-hot' if p.s == 'open' else '' }}">{{ p.p }}/{{ p.s }}</span>{% endfor %}
+        </div>
+      </div>{% endif %}{% endif %}
+
+      {% if 'geo_watch' in sig %}{% set gep = sig['geo_watch'].extra_parsed %}
+      <div class="sig-row sig-geo">
+        <div class="sig-label">GPS</div>
+        <div class="sig-chips">
+          {% if gep.get('err') %}
+            <span class="schip schip-dim">{{ gep.err }}</span>
+          {% elif gep.get('lat') %}
+            <span class="schip mono">{{ "%.5f"|format(gep.lat) }}, {{ "%.5f"|format(gep.lon) }}</span>
+            <span class="schip">±{{ gep.acc }}m</span>
+            <a class="schip schip-link" href="https://www.google.com/maps?q={{ gep.lat }},{{ gep.lon }}" target="_blank">maps ↗</a>
+          {% endif %}
+        </div>
+      </div>{% endif %}
+
+    </article>
+    {% endfor %}
+  {% else %}
+    <p class="empty dim">No opens yet — share the link above.</p>
+  {% endif %}
+</section>
+
+<script>
+function cp(t){navigator.clipboard.writeText(t).then(function(){document.querySelectorAll('.copy-btn').forEach(function(b){b.textContent='✓';setTimeout(function(){b.textContent='copy';},2000);});});}
+function testHit(){var st=document.getElementById('test-st');st.textContent='…';fetch("{{ beacon_base }}/test?ts="+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){st.textContent='✓ '+d.logged_at.slice(11,19)+' — reloading';setTimeout(function(){location.reload();},1200);}).catch(function(e){st.textContent='✗ '+e;});}
+document.querySelectorAll('.trail-canvas').forEach(function(cv){
+  try{var pts=JSON.parse(cv.getAttribute('data-pts'));if(!pts||pts.length<2)return;
+  var ctx=cv.getContext('2d'),W=cv.width,H=cv.height,pad=12;
+  var xs=pts.map(function(p){return p[0];}),ys=pts.map(function(p){return p[1];});
+  var mnX=Math.min.apply(null,xs),mxX=Math.max.apply(null,xs)||1;
+  var mnY=Math.min.apply(null,ys),mxY=Math.max.apply(null,ys)||1;
+  function tx(x){return pad+(x-mnX)/(mxX-mnX||1)*(W-2*pad);}
+  function ty(y){return pad+(y-mnY)/(mxY-mnY||1)*(H-2*pad);}
+  ctx.strokeStyle='#6b1220';ctx.lineWidth=1.5;ctx.beginPath();
+  pts.forEach(function(p,i){i===0?ctx.moveTo(tx(p[0]),ty(p[1])):ctx.lineTo(tx(p[0]),ty(p[1]));});
+  ctx.stroke();
+  pts.forEach(function(p,i){ctx.fillStyle=i===0?'#6b1220':'#a3421c';ctx.beginPath();ctx.arc(tx(p[0]),ty(p[1]),i===0?3.5:2,0,2*Math.PI);ctx.fill();});
+  }catch(e){}
+});
+setTimeout(function(){location.reload();},15000);
+</script>
+{% endblock %}

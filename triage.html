@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}DFIR Triage · BEACONLAB{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <div class="panel-head">
+    <h1>DFIR TRIAGE</h1>
+    <div class="dim">analyse suspect HTML for beacons + smuggling</div>
+  </div>
+
+  <form method="POST" enctype="multipart/form-data" class="form">
+    <label>
+      <span>Upload .html file</span>
+      <input type="file" name="file" accept=".html,.htm,text/html">
+    </label>
+    <label>
+      <span>Or paste HTML source</span>
+      <textarea name="html" rows="10" placeholder="<html>..."></textarea>
+    </label>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">ANALYSE</button>
+    </div>
+  </form>
+</section>
+
+{% if result %}
+<section class="panel">
+  <div class="panel-head">
+    <h2>REPORT</h2>
+    <span class="verdict verdict-{{ result.verdict[0]|lower }}">
+      {{ result.verdict[0] }} — {{ result.verdict[1] }}
+    </span>
+  </div>
+
+  <dl class="meta-grid">
+    <dt>SHA-256</dt><dd class="mono small">{{ result.sha256 }}</dd>
+    <dt>Size</dt><dd>{{ result.size_bytes }} bytes · {{ result.lines }} lines</dd>
+    <dt>Score</dt><dd>{{ result.score }}</dd>
+    <dt>Unique hosts</dt><dd class="mono">{{ result.unique_hosts | join(', ') or '—' }}</dd>
+  </dl>
+</section>
+
+<section class="panel">
+  <h3>BEACONS — {{ result.beacons|length }}</h3>
+  {% if result.beacons %}
+  <table class="tbl">
+    <thead>
+      <tr><th>HOST</th><th>PATH</th><th>KINDS</th><th>UNIQUE PARAM</th><th>FLAG</th></tr>
+    </thead>
+    <tbody>
+      {% for b in result.beacons %}
+      <tr>
+        <td class="mono">{{ b.host }}</td>
+        <td class="mono truncate" title="{{ b.path }}">{{ b.path[:60] }}</td>
+        <td class="dim">{{ b.kinds | join(', ') }}</td>
+        <td class="mono small">{{ b.unique_params or '—' }}</td>
+        <td>
+          {% if b.benign_match %}<span class="pill pill-cold">benign</span>
+          {% else %}<span class="pill pill-hot">unknown</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty dim">No external references found.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h3>JS BEHAVIOURS — {{ result.js_behaviours|length }}</h3>
+  {% if result.js_behaviours %}
+    <div class="chips">
+    {% for b in result.js_behaviours %}
+      <span class="chip">{{ b.name }} <span class="dim">×{{ b.count }}</span></span>
+    {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty dim">No suspicious JS calls detected.</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h3>HTML SMUGGLING</h3>
+  {% if result.smuggling_signals %}
+    <div class="chips">
+      {% for s in result.smuggling_signals %}<span class="chip chip-hot">{{ s }}</span>{% endfor %}
+    </div>
+  {% endif %}
+  {% if result.smuggling_blobs %}
+    <table class="tbl">
+      <thead>
+        <tr><th>BLOB (preview)</th><th>SIZE</th><th>MAGIC</th><th>LIKELY</th><th>SHA-256</th></tr>
+      </thead>
+      <tbody>
+        {% for s in result.smuggling_blobs %}
+        <tr>
+          <td class="mono small">{{ s.preview }}</td>
+          <td>{{ s.length_decoded }}b</td>
+          <td class="mono">{{ s.first_bytes_hex }}</td>
+          <td>{{ s.likely_type }}</td>
+          <td class="mono small truncate">{{ s.sha256 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  {% if not result.smuggling_signals and not result.smuggling_blobs %}
+    <p class="empty dim">No smuggling indicators.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% endblock %}

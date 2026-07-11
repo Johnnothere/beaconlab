@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Case Files · BEACONLAB{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <div class="panel-head">
+    <h1>CASE REGISTRY</h1>
+    <div class="panel-actions">
+      <a class="btn btn-primary" href="{{ url_for('generate') }}">＋ new token</a>
+    </div>
+  </div>
+
+  {% if tokens %}
+  <table class="tbl">
+    <thead>
+      <tr>
+        <th>TOKEN</th>
+        <th>LABEL</th>
+        <th>TARGET</th>
+        <th>COVER</th>
+        <th class="col-count"># BEACONS</th>
+        <th class="col-count">HITS</th>
+        <th>CREATED</th>
+        <th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tokens %}
+      <tr>
+        <td class="mono small"><a href="{{ url_for('case', token_id=t.token_id) }}">{{ t.token_id }}</a></td>
+        <td>{{ t.label or '—' }}</td>
+        <td class="truncate" title="{{ t.target }}">{{ t.target or '—' }}</td>
+        <td class="dim small">{{ t.cover }}</td>
+        <td class="col-count">{{ t.beacons.split(',')|length if t.beacons else 0 }}</td>
+        <td class="col-count"><span class="pill {{ 'pill-hot' if t.hit_count else 'pill-cold' }}">{{ t.hit_count }}</span></td>
+        <td class="mono small dim">{{ t.created_at[:16].replace('T',' ') }}</td>
+        <td class="col-actions">
+          <a class="btn btn-sm" href="{{ url_for('case', token_id=t.token_id) }}">open</a>
+          <a class="btn btn-sm btn-ghost" href="{{ url_for('download', token_id=t.token_id) }}">.html</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No tokens yet. <a href="{{ url_for('generate') }}">Generate the first one →</a></p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>RECENT ACTIVITY <span class="dim">— last 25 hits</span></h2>
+  </div>
+  {% if recent_hits %}
+  <table class="tbl tbl-tight">
+    <thead>
+      <tr>
+        <th>TS (UTC)</th><th>TOKEN</th><th>TYPE</th><th>IP</th>
+        <th>UA</th><th>REF</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in recent_hits %}
+      <tr>
+        <td class="mono small dim">{{ h.ts[:19] }}</td>
+        <td class="mono small"><a href="{{ url_for('case', token_id=h.token_id) }}">{{ h.token_id }}</a></td>
+        <td><span class="tag tag-{{ h.hit_type }}">{{ h.hit_type }}</span></td>
+        <td class="mono small">{{ h.ip }}</td>
+        <td class="truncate small" title="{{ h.user_agent }}">{{ h.user_agent[:50] }}</td>
+        <td class="truncate small dim" title="{{ h.referer }}">{{ h.referer[:30] if h.referer else '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty dim">Awaiting first hit.</p>
+  {% endif %}
+</section>
+
+{% endblock %}

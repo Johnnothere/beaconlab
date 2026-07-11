@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}BEACONLAB{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◆</span>
+    <span class="brand-name">BEACONLAB</span>
+    <span class="brand-tag">// tracking pixel research environment</span>
+  </div>
+  <nav class="topnav">
+    <a href="{{ url_for('dashboard') }}">CASE FILES</a>
+    <a href="{{ url_for('generate') }}">NEW TOKEN</a>
+    <a href="{{ url_for('triage') }}">DFIR TRIAGE</a>
+    <a href="{{ url_for('api_hits') }}">API</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <span>tgohil.io practice · educational use only</span>
+  <span class="foot-ts" id="utc"></span>
+</footer>
+
+<script>
+  function tick() {
+    var d = new Date();
+    document.getElementById('utc').textContent =
+      d.toISOString().replace('T',' ').replace(/\..+/, '') + ' UTC';
+  }
+  tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

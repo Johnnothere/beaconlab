@@ -1,0 +1,5 @@
+label,target,cover,beacons,note
+Iran-hacktivist-test-1,internal-red-team,invoice,"img_pixel,css,js_fingerprint",PRP Proposal 1 methodology test
+Handala-analyst-check,researcher-visitor,docshare,"img_pixel,webrtc_leak,js_fingerprint",Persona site profiling model
+CyberAv3ngers-attribution,journalist,meeting,"img_pixel,dns_prefetch,css_bg",Multi-vector fallback
+KnowBe4-baseline-clean,SOC-test,blank,img_pixel,Control sample for false-positive tuning
