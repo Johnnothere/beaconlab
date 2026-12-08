@@ -2,36 +2,47 @@
 {% block title %}Case Files · BEACONLAB{% endblock %}
 {% block content %}
 
-{# ── Stats strip ── #}
-<div class="stats-strip">
-  <div class="stat-card">
-    <div class="stat-label">ACTIVE TOKENS</div>
-    <div class="stat-value stat-value--primary">{{ tokens|length }}</div>
+<div class="page-head">
+  <div class="page-head-left">
+    <div class="page-eyebrow">Operations</div>
+    <h1 class="page-title">Case Registry</h1>
+    <div class="page-subtitle">{{ tokens|length }} token{{ 's' if tokens|length != 1 else '' }} · {{ tokens|sum(attribute='hit_count') }} total hits · {{ unique_ips if unique_ips is defined else 0 }} unique IPs</div>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">TOTAL HITS</div>
-    <div class="stat-value">{{ tokens|sum(attribute='hit_count') }}</div>
+  <div class="page-head-right">
+    <a class="btn btn-primary" href="{{ url_for('generate') }}">New Token</a>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">UNIQUE IPs</div>
-    <div class="stat-value">{{ unique_ips if unique_ips is defined else '—' }}</div>
+</div>
+
+{# ── Metrics ── #}
+<div class="metrics">
+  <div class="metric">
+    <div class="metric-label">Active Tokens</div>
+    <div class="metric-value metric-value--primary">{{ tokens|length }}</div>
   </div>
-  <div class="stat-card">
-    <div class="stat-label">LAST HIT</div>
+  <div class="metric">
+    <div class="metric-label">Total Hits</div>
+    <div class="metric-value">{{ tokens|sum(attribute='hit_count') }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Unique IPs</div>
+    <div class="metric-value">{{ unique_ips if unique_ips is defined else 0 }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Last Hit</div>
     {% if recent_hits %}
-    <div class="stat-value stat-value--accent">{{ recent_hits[0].ts[11:16] }}</div>
-    <div class="stat-sub">{{ recent_hits[0].ts[:10] }}</div>
+    <div class="metric-value metric-value--accent">{{ recent_hits[0].ts[11:16] }}</div>
+    <div class="metric-sub">{{ recent_hits[0].ts[:10] }}</div>
     {% else %}
-    <div class="stat-value stat-value--dim">—</div>
+    <div class="metric-value metric-value--dim">—</div>
     {% endif %}
   </div>
 </div>
 
-{# ── Registry panel ── #}
+{# ── Registry ── #}
 <section class="panel">
   <div class="panel-head">
     <div class="panel-head-left">
-      <h1>CASE REGISTRY</h1>
+      <h1>Registry</h1>
       {% if tokens %}
       <div class="filter-chips">
         <span class="chip chip-active">All {{ tokens|length }}</span>
@@ -40,9 +51,6 @@
       </div>
       {% endif %}
     </div>
-    <div class="panel-actions">
-      <a class="btn btn-primary" href="{{ url_for('generate') }}">＋ new token</a>
-    </div>
   </div>
 
   {% if tokens %}
@@ -50,28 +58,28 @@
   <table class="tbl">
     <thead>
       <tr>
-        <th>TOKEN</th>
-        <th>LABEL</th>
-        <th>TARGET</th>
-        <th>COVER</th>
-        <th class="col-count"># BEACONS</th>
-        <th class="col-count">HITS</th>
-        <th>CREATED</th>
+        <th>Token</th>
+        <th>Label</th>
+        <th>Target</th>
+        <th>Cover</th>
+        <th class="col-count">Beacons</th>
+        <th class="col-count">Hits</th>
+        <th>Created</th>
         <th class="col-actions"></th>
       </tr>
     </thead>
     <tbody>
       {% for t in tokens %}
       <tr>
-        <td class="mono small"><a href="{{ url_for('case', token_id=t.token_id) }}">{{ t.token_id }}</a></td>
+        <td><a href="{{ url_for('case', token_id=t.token_id) }}">{{ t.token_id }}</a></td>
         <td>{{ t.label or '—' }}</td>
-        <td class="truncate" title="{{ t.target }}">{{ t.target or '—' }}</td>
-        <td class="dim small">{{ t.cover }}</td>
+        <td class="truncate dim" title="{{ t.target }}">{{ t.target or '—' }}</td>
+        <td class="dim">{{ t.cover }}</td>
         <td class="col-count">{{ t.beacons.split(',')|length if t.beacons else 0 }}</td>
         <td class="col-count"><span class="pill {{ 'pill-hot' if t.hit_count else 'pill-cold' }}">{{ t.hit_count }}</span></td>
-        <td class="mono small dim">{{ t.created_at[:16].replace('T',' ') }}</td>
+        <td class="dim">{{ t.created_at[:16].replace('T',' ') }}</td>
         <td class="col-actions">
-          <a class="btn btn-sm" href="{{ url_for('case', token_id=t.token_id) }}">VIEW</a>
+          <a class="btn btn-sm" href="{{ url_for('case', token_id=t.token_id) }}">View</a>
           <a class="btn btn-sm btn-ghost" href="{{ url_for('download', token_id=t.token_id) }}">.html</a>
         </td>
       </tr>
@@ -81,19 +89,19 @@
   </div>
   {% else %}
     <div class="empty-state">
-      <div class="empty-icon">◆</div>
-      <p class="empty-title">No tokens yet</p>
+      <div class="empty-icon">◇</div>
+      <div class="empty-title">No tokens yet</div>
       <p class="empty-desc">Create a tracking pixel to start collecting intelligence.</p>
       <a class="btn btn-primary" href="{{ url_for('generate') }}">Generate the first one →</a>
     </div>
   {% endif %}
 </section>
 
-{# ── Activity panel ── #}
+{# ── Activity ── #}
 <section class="panel">
   <div class="panel-head">
     <div class="panel-head-left">
-      <h2>RECENT ACTIVITY</h2>
+      <h2>Recent Activity</h2>
       <span class="dim small">last 25 hits</span>
     </div>
   </div>
@@ -101,10 +109,10 @@
   <div class="activity-log">
     {% for h in recent_hits %}
     <div class="activity-row">
-      <span class="activity-ts mono small dim">{{ h.ts[11:19] }}</span>
-      <span class="activity-token mono small"><a href="{{ url_for('case', token_id=h.token_id) }}">{{ h.token_id }}</a></span>
-      <span class="activity-ip mono small">{{ h.ip }}</span>
-      <span class="activity-ua truncate small dim" title="{{ h.user_agent }}">{{ h.user_agent[:50] }}</span>
+      <span class="activity-ts">{{ h.ts[11:19] }}</span>
+      <span class="activity-token"><a href="{{ url_for('case', token_id=h.token_id) }}">{{ h.token_id }}</a></span>
+      <span class="activity-ip">{{ h.ip }}</span>
+      <span class="activity-ua truncate" title="{{ h.user_agent }}">{{ h.user_agent[:50] }}</span>
       <span class="activity-type"><span class="tag tag-{{ h.hit_type }}">{{ h.hit_type }}</span></span>
     </div>
     {% endfor %}

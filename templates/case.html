@@ -2,114 +2,115 @@
 {% block title %}{{ token.token_id }} · BEACONLAB{% endblock %}
 {% block content %}
 
-<div class="page-header">
-  <div class="page-header-left">
-    <div>
-      <span class="mono dim small">{{ token.token_id }}</span>
-      <h1 class="page-title">{{ token.label or 'Untitled' }}</h1>
-    </div>
+<div class="page-head">
+  <div class="page-head-left">
+    <div class="page-eyebrow">{{ token.token_id }}</div>
+    <h1 class="page-title">{{ token.label or 'Untitled' }}</h1>
+    <div class="page-subtitle">{{ token.cover }} · {{ token.beacons.split(',')|length if token.beacons else 0 }} beacons · created {{ token.created_at[:16].replace('T',' ') }} UTC</div>
   </div>
-  <div class="page-header-actions">
-    <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">↓ .html</a>
-    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← back</a>
-  </div>
-</div>
-
-{# ── Stats strip for this case ── #}
-<div class="stats-strip">
-  <div class="stat-card">
-    <div class="stat-label">STATUS</div>
-    <div class="stat-value stat-value--primary">{{ 'HOT' if sessions else 'COLD' }}</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-label">OPENS</div>
-    <div class="stat-value">{{ sessions|length }}</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-label">BEACONS</div>
-    <div class="stat-value">{{ token.beacons.split(',')|length if token.beacons else 0 }}</div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-label">COVER</div>
-    <div class="stat-value" style="font-size:18px">{{ token.cover }}</div>
+  <div class="page-head-right">
+    <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">↓ Download .html</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← Back</a>
   </div>
 </div>
 
-<section class="panel case-hdr">
-  <div class="case-meta-row">
-    <span><b>Target</b> {{ token.target or '—' }}</span>
-    <span><b>Created</b> <span class="mono">{{ token.created_at[:16].replace('T',' ') }} UTC</span></span>
-    <span><b>Techniques</b> <span class="mono">{{ token.beacons }}</span></span>
+{# ── Metrics ── #}
+<div class="metrics">
+  <div class="metric">
+    <div class="metric-label">Status</div>
+    <div class="metric-value metric-value--primary">{{ 'Hot' if sessions else 'Cold' }}</div>
   </div>
-</section>
+  <div class="metric">
+    <div class="metric-label">Opens</div>
+    <div class="metric-value">{{ sessions|length }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Beacons</div>
+    <div class="metric-value">{{ token.beacons.split(',')|length if token.beacons else 0 }}</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">Target</div>
+    <div class="metric-value metric-value--dim">{{ token.target[:12] if token.target else '—' }}</div>
+  </div>
+</div>
 
+{# ── Deploy ── #}
 <section class="panel panel-deploy">
   <div class="deploy-row">
     <div>
-      <div class="deploy-label">SHARE LINK</div>
-      <div class="deploy-url mono small">
+      <div class="deploy-label">Share Link</div>
+      <div class="deploy-url">
         <a href="{{ preview_url }}" target="_blank">{{ preview_url }}</a>
         <span class="copy-btn" onclick="cp('{{ preview_url }}')">copy</span>
       </div>
-      <div class="dim small" style="margin-top:4px">Works on any device including phone · AirDrop: send this link, not the downloaded file</div>
+      <div class="dim small" style="margin-top:4px">Works on any device — AirDrop: send this link, not the file</div>
     </div>
     <div class="deploy-right">
-      <button class="btn btn-primary" onclick="testHit()">▶ test hit</button>
-      <div id="test-st" class="mono small dim"></div>
+      <button class="btn btn-primary" onclick="testHit()">▶ Test Hit</button>
+      <div id="test-st" class="dim small"></div>
     </div>
   </div>
 </section>
 
+{# ── Case meta ── #}
+<section class="panel case-hdr">
+  <div class="case-meta-row">
+    <span><b>Target</b> {{ token.target or '—' }}</span>
+    <span><b>Cover</b> {{ token.cover }}</span>
+    <span><b>Created</b> {{ token.created_at[:16].replace('T',' ') }} UTC</span>
+    <span><b>Techniques</b> {{ token.beacons }}</span>
+  </div>
+</section>
+
+{# ── Opens ── #}
 <section class="panel">
   <div class="panel-head">
     <div class="panel-head-left">
-      <h2>OPENS</h2>
-      <span class="dim small" style="margin-left:8px">{{ sessions|length }} sessions</span>
+      <h2>Opens</h2>
+      <span class="dim small">{{ sessions|length }} sessions · auto-refresh 15s</span>
     </div>
-    <div class="mono small dim">auto-refresh 15s</div>
   </div>
 
   {% if sessions %}
     {% for s in sessions %}
     <article class="scard {% if s.is_bot %}scard-bot{% endif %}">
-
       <div class="scard-head">
         <span class="scard-num">#{{ loop.index }}</span>
-        <span class="mono dim" style="font-size:12px">{{ s.ts_first[:19]|replace('T',' ') }} UTC</span>
+        <span class="dim" style="font-size:11px">{{ s.ts_first[:19]|replace('T',' ') }} UTC</span>
         <span class="scard-loc">{% if s.geo.city %}{{ s.geo.city }}, {{ s.geo.country }}{% else %}{{ s.ip }}{% endif %}</span>
         {% if s.is_bot %}<span class="bot-badge">BOT</span>{% endif %}
         <div class="scard-types">{% for t in s.types %}<span class="tag tag-{{ t }}">{{ t }}</span>{% endfor %}</div>
       </div>
 
       <div class="scard-grid">
-        <div class="sg-cell"><div class="sg-label">IP</div><div class="mono nowrap">{{ s.ip }}</div></div>
+        <div class="sg-cell"><div class="sg-label">IP</div><div class="nowrap">{{ s.ip }}</div></div>
         {% if s.geo.city %}
         <div class="sg-cell">
-          <div class="sg-label">LOCATION</div>
+          <div class="sg-label">Location</div>
           <div class="nowrap">{{ s.geo.city }}, {{ s.geo.country }}</div>
-          {% if s.geo.lat %}<div class="mono small dim nowrap">{{ s.geo.lat }}, {{ s.geo.lon }}</div>{% endif %}
+          {% if s.geo.lat %}<div class="dim small nowrap">{{ s.geo.lat }}, {{ s.geo.lon }}</div>{% endif %}
         </div>
         {% endif %}
         {% if s.geo.isp %}
         <div class="sg-cell">
           <div class="sg-label">ISP</div>
           <div class="nowrap">{{ s.geo.isp[:28] }}</div>
-          <div class="mono small dim nowrap">{{ s.geo.asn }}</div>
+          <div class="dim small nowrap">{{ s.geo.asn }}</div>
         </div>
         {% endif %}
         {% if s.ua_parsed %}
         <div class="sg-cell">
-          <div class="sg-label">BROWSER</div>
+          <div class="sg-label">Browser</div>
           <div class="nowrap">{{ s.ua_parsed.browser }} {{ s.ua_parsed.browser_version[:6] }}</div>
           <div class="dim small nowrap">{{ s.ua_parsed.os }} · {{ s.ua_parsed.device }}</div>
         </div>
         {% endif %}
         <div class="sg-cell">
-          <div class="sg-label">LANGUAGE</div>
-          <div class="mono small nowrap">{{ (s.lang or '—').split(',')[0] }}</div>
+          <div class="sg-label">Language</div>
+          <div class="small nowrap">{{ (s.lang or '—').split(',')[0] }}</div>
         </div>
         <div class="sg-cell">
-          <div class="sg-label">SIGNALS</div>
+          <div class="sg-label">Signals</div>
           <div>{{ s.hit_count }} hit{{ 's' if s.hit_count != 1 else '' }}</div>
         </div>
       </div>
@@ -118,7 +119,7 @@
 
       {% if 'locale' in sig %}{% set h = sig['locale'] %}{% set ep = h.extra_parsed %}
       <div class="sig-row">
-        <div class="sig-label">LOCALE</div>
+        <div class="sig-label">Locale</div>
         <div class="sig-chips">
           {% if ep.tz %}<span class="schip">{{ ep.tz }}</span>{% endif %}
           {% if ep.off is not none %}<span class="schip">UTC{{ '+' if ep.off < 0 else '-' }}{{ (ep.off|abs)//60 }}h</span>{% endif %}
@@ -129,7 +130,7 @@
 
       {% if 'screen_res' in sig %}{% set h = sig['screen_res'] %}{% set ep = h.extra_parsed %}
       <div class="sig-row">
-        <div class="sig-label">SCREEN</div>
+        <div class="sig-label">Screen</div>
         <div class="sig-chips">
           {% if ep.w %}<span class="schip">{{ ep.w }}×{{ ep.h }}</span>{% endif %}
           {% if ep.iw %}<span class="schip">{{ ep.iw }}×{{ ep.ih }} win</span>{% endif %}
@@ -140,13 +141,13 @@
 
       {% if 'js_fingerprint' in sig %}{% set h = sig['js_fingerprint'] %}{% set ep = h.extra_parsed %}
       <div class="sig-row">
-        <div class="sig-label">FINGERPRINT</div>
+        <div class="sig-label">Fingerprint</div>
         <div class="sig-chips">
           {% if ep.wv %}<span class="schip">{{ ep.wv[:24] }}</span>{% endif %}
           {% if ep.wr %}<span class="schip">{{ ep.wr[:32] }}</span>{% endif %}
           {% if ep.hc %}<span class="schip">{{ ep.hc }} cores</span>{% endif %}
           {% if ep.dm %}<span class="schip">{{ ep.dm }}GB RAM</span>{% endif %}
-          {% if ep.cv %}<span class="schip mono">{{ ep.cv[:12] }}…</span>{% endif %}
+          {% if ep.cv %}<span class="schip">{{ ep.cv[:12] }}…</span>{% endif %}
           {% if not ep.wv and not ep.wr %}<span class="schip schip-dim">no GPU data</span>{% endif %}
           <span class="schip schip-dim" style="cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">▶ raw</span>
           <pre class="fp-pre" style="display:none;position:absolute;z-index:10;min-width:320px;max-width:500px">{{ ep|tojson(indent=2) }}</pre>
@@ -155,7 +156,7 @@
 
       {% if 'behavioral' in sig %}{% set h = sig['behavioral'] %}{% set ep = h.extra_parsed %}
       <div class="sig-row">
-        <div class="sig-label">BEHAVIOUR</div>
+        <div class="sig-label">Behaviour</div>
         <div style="flex:1;display:flex;flex-direction:column;gap:6px">
           <div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">
             <span class="schip">{{ (ep.ms or 0) // 1000 }}s dwell</span>
@@ -175,7 +176,7 @@
       {% if 'webrtc_leak' in sig %}{% set h = sig['webrtc_leak'] %}{% set ips = h.extra_parsed.get('ips',[]) %}
       {% if ips %}
       <div class="sig-row sig-webrtc">
-        <div class="sig-label">WEBRTC</div>
+        <div class="sig-label">WebRTC</div>
         <div class="sig-chips">
           {% for ip in ips %}<span class="schip schip-hot">{{ ip }}</span>{% endfor %}
         </div>
@@ -184,7 +185,7 @@
       {% if 'port_scan' in sig %}{% set res = sig['port_scan'].extra_parsed.get('results',[]) %}
       {% if res %}
       <div class="sig-row sig-ports">
-        <div class="sig-label">PORTS</div>
+        <div class="sig-label">Ports</div>
         <div class="sig-chips">
           {% for p in res %}<span class="schip {{ 'schip-hot' if p.s == 'open' else '' }}">{{ p.p }}/{{ p.s }}</span>{% endfor %}
         </div>
@@ -197,7 +198,7 @@
           {% if gep.get('err') %}
             <span class="schip schip-dim">{{ gep.err }}</span>
           {% elif gep.get('lat') %}
-            <span class="schip mono">{{ "%.5f"|format(gep.lat) }}, {{ "%.5f"|format(gep.lon) }}</span>
+            <span class="schip">{{ "%.5f"|format(gep.lat) }}, {{ "%.5f"|format(gep.lon) }}</span>
             <span class="schip">±{{ gep.acc }}m</span>
             <a class="schip schip-link" href="https://www.google.com/maps?q={{ gep.lat }},{{ gep.lon }}" target="_blank">maps ↗</a>
           {% endif %}
@@ -209,7 +210,7 @@
   {% else %}
     <div class="empty-state">
       <div class="empty-icon">◇</div>
-      <p class="empty-title">No opens yet</p>
+      <div class="empty-title">No opens yet</div>
       <p class="empty-desc">Share the link above to start collecting intelligence.</p>
     </div>
   {% endif %}
