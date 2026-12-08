@@ -3,23 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}BEACONLAB{% endblock %}</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Serif:wght@400;600&display=swap" rel="stylesheet">
+<title>{% block title %}BeaconLab{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <span class="brand-mark">◆</span>
-    <span class="brand-name">BEACONLAB</span>
-    <span class="brand-tag">tracking pixel research</span>
+    <span class="brand-mark"></span>
+    <span class="brand-name">BeaconLab</span>
+    <span class="brand-tag">Tracking pixel research</span>
   </div>
   <nav class="topnav">
-    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint in ('dashboard',) %}topnav-active{% endif %}">CASE FILES</a>
-    <a href="{{ url_for('generate') }}" class="{% if request.endpoint == 'generate' %}topnav-active{% endif %}">NEW TOKEN</a>
-    <a href="{{ url_for('triage') }}" class="{% if request.endpoint == 'triage' %}topnav-active{% endif %}">DFIR TRIAGE</a>
-    <a href="{{ url_for('api_hits') }}" class="{% if request.endpoint == 'api_hits' %}topnav-active{% endif %}">API</a>
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint in ('dashboard',) %}topnav-active{% endif %}">Cases</a>
+    <a href="{{ url_for('generate') }}" class="{% if request.endpoint == 'generate' %}topnav-active{% endif %}">New token</a>
+    <a href="{{ url_for('triage') }}" class="{% if request.endpoint == 'triage' %}topnav-active{% endif %}">Triage</a>
   </nav>
 </header>
 
@@ -28,8 +27,8 @@
 </main>
 
 <footer class="foot">
-  <span>tgohil.io practice · educational use only</span>
-  <span class="foot-ts" id="utc"></span>
+  <span>tgohil.io · educational use only</span>
+  <span id="utc"></span>
 </footer>
 
 <script>

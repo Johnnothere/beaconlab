@@ -1,20 +1,18 @@
 {% extends "base.html" %}
-{% block title %}{{ token.token_id }} · BEACONLAB{% endblock %}
+{% block title %}{{ token.token_id }} · BeaconLab{% endblock %}
 {% block content %}
 
 <div class="page-head">
   <div class="page-head-left">
-    <div class="page-eyebrow">{{ token.token_id }}</div>
-    <h1 class="page-title">{{ token.label or 'Untitled' }}</h1>
-    <div class="page-subtitle">{{ token.cover }} · {{ token.beacons.split(',')|length if token.beacons else 0 }} beacons · created {{ token.created_at[:16].replace('T',' ') }} UTC</div>
+    <h1 class="page-title">{{ token.label or 'Untitled' }} <span class="status-dot {{ 'status-dot--hot' if sessions else 'status-dot--cold' }}"></span></h1>
+    <div class="page-subtitle">{{ token.token_id }} · {{ token.cover }} · {{ token.beacons.split(',')|length if token.beacons else 0 }} beacons · {{ token.created_at[:16].replace('T',' ') }} UTC</div>
   </div>
   <div class="page-head-right">
-    <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">↓ Download .html</a>
-    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← Back</a>
+    <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">Download .html</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Back</a>
   </div>
 </div>
 
-{# ── Metrics ── #}
 <div class="metrics">
   <div class="metric">
     <div class="metric-label">Status</div>
@@ -34,26 +32,24 @@
   </div>
 </div>
 
-{# ── Deploy ── #}
 <section class="panel panel-deploy">
   <div class="deploy-row">
     <div>
-      <div class="deploy-label">Share Link</div>
+      <div class="deploy-label">Share link</div>
       <div class="deploy-url">
         <a href="{{ preview_url }}" target="_blank">{{ preview_url }}</a>
         <span class="copy-btn" onclick="cp('{{ preview_url }}')">copy</span>
       </div>
-      <div class="dim small" style="margin-top:4px">Works on any device — AirDrop: send this link, not the file</div>
+      <div class="dim" style="margin-top:4px;font-size:12px">Works on any device — AirDrop: send this link, not the file</div>
     </div>
     <div class="deploy-right">
-      <button class="btn btn-primary" onclick="testHit()">▶ Test Hit</button>
-      <div id="test-st" class="dim small"></div>
+      <button class="btn btn-primary" onclick="testHit()">Test hit</button>
+      <div id="test-st" class="dim" style="font-size:12px"></div>
     </div>
   </div>
 </section>
 
-{# ── Case meta ── #}
-<section class="panel case-hdr">
+<section class="panel">
   <div class="case-meta-row">
     <span><b>Target</b> {{ token.target or '—' }}</span>
     <span><b>Cover</b> {{ token.cover }}</span>
@@ -62,12 +58,11 @@
   </div>
 </section>
 
-{# ── Opens ── #}
 <section class="panel">
   <div class="panel-head">
     <div class="panel-head-left">
       <h2>Opens</h2>
-      <span class="dim small">{{ sessions|length }} sessions · auto-refresh 15s</span>
+      <span class="dim">{{ sessions|length }} sessions · auto-refresh 15s</span>
     </div>
   </div>
 
@@ -76,38 +71,38 @@
     <article class="scard {% if s.is_bot %}scard-bot{% endif %}">
       <div class="scard-head">
         <span class="scard-num">#{{ loop.index }}</span>
-        <span class="dim" style="font-size:11px">{{ s.ts_first[:19]|replace('T',' ') }} UTC</span>
+        <span class="dim" style="font-size:12px">{{ s.ts_first[:19]|replace('T',' ') }} UTC</span>
         <span class="scard-loc">{% if s.geo.city %}{{ s.geo.city }}, {{ s.geo.country }}{% else %}{{ s.ip }}{% endif %}</span>
-        {% if s.is_bot %}<span class="bot-badge">BOT</span>{% endif %}
+        {% if s.is_bot %}<span class="bot-badge">bot</span>{% endif %}
         <div class="scard-types">{% for t in s.types %}<span class="tag tag-{{ t }}">{{ t }}</span>{% endfor %}</div>
       </div>
 
       <div class="scard-grid">
-        <div class="sg-cell"><div class="sg-label">IP</div><div class="nowrap">{{ s.ip }}</div></div>
+        <div class="sg-cell"><div class="sg-label">IP</div><div class="nowrap mono">{{ s.ip }}</div></div>
         {% if s.geo.city %}
         <div class="sg-cell">
           <div class="sg-label">Location</div>
           <div class="nowrap">{{ s.geo.city }}, {{ s.geo.country }}</div>
-          {% if s.geo.lat %}<div class="dim small nowrap">{{ s.geo.lat }}, {{ s.geo.lon }}</div>{% endif %}
+          {% if s.geo.lat %}<div class="dim" style="font-size:12px">{{ s.geo.lat }}, {{ s.geo.lon }}</div>{% endif %}
         </div>
         {% endif %}
         {% if s.geo.isp %}
         <div class="sg-cell">
           <div class="sg-label">ISP</div>
           <div class="nowrap">{{ s.geo.isp[:28] }}</div>
-          <div class="dim small nowrap">{{ s.geo.asn }}</div>
+          <div class="dim" style="font-size:12px">{{ s.geo.asn }}</div>
         </div>
         {% endif %}
         {% if s.ua_parsed %}
         <div class="sg-cell">
           <div class="sg-label">Browser</div>
           <div class="nowrap">{{ s.ua_parsed.browser }} {{ s.ua_parsed.browser_version[:6] }}</div>
-          <div class="dim small nowrap">{{ s.ua_parsed.os }} · {{ s.ua_parsed.device }}</div>
+          <div class="dim" style="font-size:12px">{{ s.ua_parsed.os }} · {{ s.ua_parsed.device }}</div>
         </div>
         {% endif %}
         <div class="sg-cell">
           <div class="sg-label">Language</div>
-          <div class="small nowrap">{{ (s.lang or '—').split(',')[0] }}</div>
+          <div>{{ (s.lang or '—').split(',')[0] }}</div>
         </div>
         <div class="sg-cell">
           <div class="sg-label">Signals</div>
@@ -149,7 +144,7 @@
           {% if ep.dm %}<span class="schip">{{ ep.dm }}GB RAM</span>{% endif %}
           {% if ep.cv %}<span class="schip">{{ ep.cv[:12] }}…</span>{% endif %}
           {% if not ep.wv and not ep.wr %}<span class="schip schip-dim">no GPU data</span>{% endif %}
-          <span class="schip schip-dim" style="cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">▶ raw</span>
+          <span class="schip schip-dim" style="cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">raw</span>
           <pre class="fp-pre" style="display:none;position:absolute;z-index:10;min-width:320px;max-width:500px">{{ ep|tojson(indent=2) }}</pre>
         </div>
       </div>{% endif %}
@@ -200,7 +195,7 @@
           {% elif gep.get('lat') %}
             <span class="schip">{{ "%.5f"|format(gep.lat) }}, {{ "%.5f"|format(gep.lon) }}</span>
             <span class="schip">±{{ gep.acc }}m</span>
-            <a class="schip schip-link" href="https://www.google.com/maps?q={{ gep.lat }},{{ gep.lon }}" target="_blank">maps ↗</a>
+            <a class="schip schip-link" href="https://www.google.com/maps?q={{ gep.lat }},{{ gep.lon }}" target="_blank">maps</a>
           {% endif %}
         </div>
       </div>{% endif %}
@@ -209,9 +204,8 @@
     {% endfor %}
   {% else %}
     <div class="empty-state">
-      <div class="empty-icon">◇</div>
       <div class="empty-title">No opens yet</div>
-      <p class="empty-desc">Share the link above to start collecting intelligence.</p>
+      <p class="empty-desc">Share the link above to start collecting intelligence</p>
     </div>
   {% endif %}
 </section>
@@ -227,10 +221,10 @@ document.querySelectorAll('.trail-canvas').forEach(function(cv){
   var mnY=Math.min.apply(null,ys),mxY=Math.max.apply(null,ys)||1;
   function tx(x){return pad+(x-mnX)/(mxX-mnX||1)*(W-2*pad);}
   function ty(y){return pad+(y-mnY)/(mxY-mnY||1)*(H-2*pad);}
-  ctx.strokeStyle='#6b1220';ctx.lineWidth=1.5;ctx.beginPath();
+  ctx.strokeStyle='#4cc38a';ctx.lineWidth=1.5;ctx.beginPath();
   pts.forEach(function(p,i){i===0?ctx.moveTo(tx(p[0]),ty(p[1])):ctx.lineTo(tx(p[0]),ty(p[1]));});
   ctx.stroke();
-  pts.forEach(function(p,i){ctx.fillStyle=i===0?'#6b1220':'#a3421c';ctx.beginPath();ctx.arc(tx(p[0]),ty(p[1]),i===0?3.5:2,0,2*Math.PI);ctx.fill();});
+  pts.forEach(function(p,i){ctx.fillStyle=i===0?'#4cc38a':'#a1a1a6';ctx.beginPath();ctx.arc(tx(p[0]),ty(p[1]),i===0?3.5:2,0,2*Math.PI);ctx.fill();});
   }catch(e){}
 });
 setTimeout(function(){location.reload();},15000);

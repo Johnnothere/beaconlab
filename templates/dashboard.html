@@ -1,26 +1,24 @@
 {% extends "base.html" %}
-{% block title %}Case Files · BEACONLAB{% endblock %}
+{% block title %}Cases · BeaconLab{% endblock %}
 {% block content %}
 
 <div class="page-head">
   <div class="page-head-left">
-    <div class="page-eyebrow">Operations</div>
-    <h1 class="page-title">Case Registry</h1>
+    <h1 class="page-title">Cases</h1>
     <div class="page-subtitle">{{ tokens|length }} token{{ 's' if tokens|length != 1 else '' }} · {{ tokens|sum(attribute='hit_count') }} total hits · {{ unique_ips if unique_ips is defined else 0 }} unique IPs</div>
   </div>
   <div class="page-head-right">
-    <a class="btn btn-primary" href="{{ url_for('generate') }}">New Token</a>
+    <a class="btn btn-primary" href="{{ url_for('generate') }}">New token</a>
   </div>
 </div>
 
-{# ── Metrics ── #}
 <div class="metrics">
   <div class="metric">
-    <div class="metric-label">Active Tokens</div>
+    <div class="metric-label">Active tokens</div>
     <div class="metric-value metric-value--primary">{{ tokens|length }}</div>
   </div>
   <div class="metric">
-    <div class="metric-label">Total Hits</div>
+    <div class="metric-label">Total hits</div>
     <div class="metric-value">{{ tokens|sum(attribute='hit_count') }}</div>
   </div>
   <div class="metric">
@@ -28,7 +26,7 @@
     <div class="metric-value">{{ unique_ips if unique_ips is defined else 0 }}</div>
   </div>
   <div class="metric">
-    <div class="metric-label">Last Hit</div>
+    <div class="metric-label">Last hit</div>
     {% if recent_hits %}
     <div class="metric-value metric-value--accent">{{ recent_hits[0].ts[11:16] }}</div>
     <div class="metric-sub">{{ recent_hits[0].ts[:10] }}</div>
@@ -38,11 +36,10 @@
   </div>
 </div>
 
-{# ── Registry ── #}
 <section class="panel">
   <div class="panel-head">
     <div class="panel-head-left">
-      <h1>Registry</h1>
+      <h2>Registry</h2>
       {% if tokens %}
       <div class="filter-chips">
         <span class="chip chip-active">All {{ tokens|length }}</span>
@@ -58,6 +55,7 @@
   <table class="tbl">
     <thead>
       <tr>
+        <th></th>
         <th>Token</th>
         <th>Label</th>
         <th>Target</th>
@@ -71,6 +69,7 @@
     <tbody>
       {% for t in tokens %}
       <tr>
+        <td><span class="status-dot {{ 'status-dot--hot' if t.hit_count else 'status-dot--cold' }}"></span></td>
         <td><a href="{{ url_for('case', token_id=t.token_id) }}">{{ t.token_id }}</a></td>
         <td>{{ t.label or '—' }}</td>
         <td class="truncate dim" title="{{ t.target }}">{{ t.target or '—' }}</td>
@@ -89,20 +88,18 @@
   </div>
   {% else %}
     <div class="empty-state">
-      <div class="empty-icon">◇</div>
       <div class="empty-title">No tokens yet</div>
-      <p class="empty-desc">Create a tracking pixel to start collecting intelligence.</p>
-      <a class="btn btn-primary" href="{{ url_for('generate') }}">Generate the first one →</a>
+      <p class="empty-desc">Create a tracking pixel to start collecting intelligence</p>
+      <a class="btn btn-primary" href="{{ url_for('generate') }}">New token</a>
     </div>
   {% endif %}
 </section>
 
-{# ── Activity ── #}
 <section class="panel">
   <div class="panel-head">
     <div class="panel-head-left">
-      <h2>Recent Activity</h2>
-      <span class="dim small">last 25 hits</span>
+      <h2>Recent activity</h2>
+      <span class="dim">last 25 hits</span>
     </div>
   </div>
   {% if recent_hits %}
@@ -119,7 +116,7 @@
   </div>
   {% else %}
     <div class="empty-state empty-state--small">
-      <p class="empty-desc dim">Awaiting first hit.</p>
+      <p class="empty-desc dim">Awaiting first hit</p>
     </div>
   {% endif %}
 </section>

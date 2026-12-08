@@ -1,15 +1,14 @@
 {% extends "base.html" %}
-{% block title %}New Token · BEACONLAB{% endblock %}
+{% block title %}New token · BeaconLab{% endblock %}
 {% block content %}
 
 <div class="page-head">
   <div class="page-head-left">
-    <div class="page-eyebrow">Create</div>
-    <h1 class="page-title">New Token</h1>
+    <h1 class="page-title">New token</h1>
     <div class="page-subtitle">Configure beacons and generate a lure document</div>
   </div>
   <div class="page-head-right">
-    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← Back</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Back</a>
   </div>
 </div>
 
@@ -18,8 +17,8 @@
 
 <aside class="gen-aside">
   <div class="gen-aside-head">
-    <span class="gen-step">01</span>
-    <h2>Case Details</h2>
+    <span class="gen-step">1</span>
+    <h2>Case details</h2>
   </div>
 
   <div class="gen-fields">
@@ -29,29 +28,27 @@
     </label>
     <label class="gen-label">
       <span>Target <span class="opt">optional</span></span>
-      <input name="target" placeholder="who / what this is for" autocomplete="off">
+      <input name="target" placeholder="Who or what this is for" autocomplete="off">
     </label>
     <label class="gen-label">
       <span>Analyst note <span class="opt">optional</span></span>
-      <textarea name="note" rows="2" placeholder="chain of custody, hypothesis..."></textarea>
+      <textarea name="note" rows="2" placeholder="Chain of custody, hypothesis..."></textarea>
     </label>
   </div>
 
   <div class="gen-aside-head" style="margin-top:20px;">
-    <span class="gen-step">02</span>
+    <span class="gen-step">2</span>
     <h2>Delivery</h2>
   </div>
 
   <div class="mode-row">
     <button type="button" class="mode-btn active" data-mode="create">
-      <span class="mode-icon">✦</span>
       <span class="mode-text">
         <b>Create new</b>
         Generate a fresh lure
       </span>
     </button>
     <button type="button" class="mode-btn" data-mode="inject">
-      <span class="mode-icon">⊕</span>
       <span class="mode-text">
         <b>Inject existing</b>
         Add beacons to your HTML
@@ -64,9 +61,9 @@
       <span>Cover story</span>
       <select name="cover">
         <option value="invoice">Invoice</option>
-        <option value="docshare">Shared Document</option>
-        <option value="meeting">Meeting Notes</option>
-        <option value="blank">Blank / minimal</option>
+        <option value="docshare">Shared document</option>
+        <option value="meeting">Meeting notes</option>
+        <option value="blank">Blank</option>
       </select>
     </label>
   </div>
@@ -83,7 +80,7 @@
 
   <div class="gen-submit">
     <button class="btn btn-primary btn-full" type="submit" id="submit-btn">
-      Generate HTML →
+      Generate
     </button>
     <a class="btn btn-ghost btn-full" href="{{ url_for('dashboard') }}">Cancel</a>
   </div>
@@ -91,15 +88,15 @@
 
 <main class="gen-main">
   <div class="gen-main-head">
-    <span class="gen-step">03</span>
-    <h2>Beacon Techniques</h2>
+    <span class="gen-step">3</span>
+    <h2>Beacon techniques</h2>
     <label class="master-toggle">
-      <input type="checkbox" id="select-all"> Select All
+      <input type="checkbox" id="select-all"> Select all
     </label>
   </div>
 
   <div class="beacon-selected-bar">
-    <span id="sel-count">2</span> technique<span id="sel-plural">s</span> selected
+    <span id="sel-count">2</span> selected
   </div>
 
   {% for group_label, items in token_groups %}
@@ -123,11 +120,11 @@
           <div class="bcard-top">
             <span class="bcard-key">{{ key }}</span>
             {% if key == 'geo_watch' %}
-            <span class="bcard-badge bcard-badge-geo">PROMPT</span>
+            <span class="bcard-badge bcard-badge-geo">prompt</span>
             {% elif 'JavaScript' in desc or 'JS' in desc or 'Needs JS' in desc %}
-            <span class="bcard-badge bcard-badge-js">JS</span>
+            <span class="bcard-badge bcard-badge-js">js</span>
             {% else %}
-            <span class="bcard-badge bcard-badge-passive">PASSIVE</span>
+            <span class="bcard-badge bcard-badge-passive">passive</span>
             {% endif %}
           </div>
           <p class="bcard-desc">{{ desc }}</p>
@@ -173,7 +170,6 @@
   function updateCount() {
     var n = document.querySelectorAll('input[name="beacons"]:checked').length;
     document.getElementById('sel-count').textContent = n;
-    document.getElementById('sel-plural').textContent = n === 1 ? '' : 's';
   }
 
   allChecks.forEach(function(cb) {

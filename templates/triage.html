@@ -1,15 +1,14 @@
 {% extends "base.html" %}
-{% block title %}DFIR Triage · BEACONLAB{% endblock %}
+{% block title %}Triage · BeaconLab{% endblock %}
 {% block content %}
 
 <div class="page-head">
   <div class="page-head-left">
-    <div class="page-eyebrow">Analysis</div>
-    <h1 class="page-title">DFIR Triage</h1>
+    <h1 class="page-title">Triage</h1>
     <div class="page-subtitle">Upload suspicious HTML to inspect embedded beacons, scripts, and tracking artefacts</div>
   </div>
   <div class="page-head-right">
-    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← Back</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">Back</a>
   </div>
 </div>
 
@@ -27,7 +26,7 @@
                onchange="checkSize(this)">
       </label>
       <div id="triage-err" class="gen-err" style="display:none;"></div>
-      <button class="btn btn-primary btn-full" type="submit">Analyse →</button>
+      <button class="btn btn-primary btn-full" type="submit" style="margin-top:12px">Analyse</button>
     </form>
   </section>
 
@@ -36,25 +35,24 @@
     <div class="panel-head">
       <div class="panel-head-left">
         <h2>Results</h2>
-        <span class="dim small">{{ analysis.filename }}</span>
+        <span class="dim">{{ analysis.filename }}</span>
       </div>
       <div class="panel-head-right">
         <span class="tag {% if analysis.risk == 'high' %}tag-high{% elif analysis.risk == 'medium' %}tag-medium{% else %}tag-low{% endif %}">{{ analysis.risk }} risk</span>
       </div>
     </div>
 
-    {# ── Summary metrics ── #}
     <div class="metrics" style="margin-bottom:16px;">
       <div class="metric">
         <div class="metric-label">Scripts</div>
         <div class="metric-value">{{ analysis.scripts|length }}</div>
       </div>
       <div class="metric">
-        <div class="metric-label">Ext. Resources</div>
+        <div class="metric-label">External resources</div>
         <div class="metric-value">{{ analysis.external_resources|length }}</div>
       </div>
       <div class="metric">
-        <div class="metric-label">Tracking Pixels</div>
+        <div class="metric-label">Tracking pixels</div>
         <div class="metric-value">{{ analysis.tracking_pixels|length }}</div>
       </div>
       <div class="metric">
@@ -63,21 +61,16 @@
       </div>
     </div>
 
-    {# ── Scripts ── #}
     {% if analysis.scripts %}
     <div class="triage-section">
-      <div class="triage-section-head">
-        <span class="triage-section-icon">⚡</span>
-        <h3>Scripts</h3>
-        <span class="dim small">{{ analysis.scripts|length }} found</span>
-      </div>
+      <div class="triage-section-head"><h3>Scripts</h3><span class="dim">{{ analysis.scripts|length }} found</span></div>
       {% for s in analysis.scripts %}
       <div class="triage-item">
         <div class="triage-item-head">
           <span class="tag tag-{{ 'high' if s.suspicious else 'low' }}">{{ 'suspicious' if s.suspicious else 'normal' }}</span>
-          <span class="dim small">{{ s.type or 'inline' }}</span>
+          <span class="dim">{{ s.type or 'inline' }}</span>
         </div>
-        {% if s.src %}<div class="triage-item-url dim">{{ s.src }}</div>{% endif %}
+        {% if s.src %}<div class="triage-item-url">{{ s.src }}</div>{% endif %}
         {% if s.snippet %}<pre class="triage-code">{{ s.snippet }}</pre>{% endif %}
         {% if s.notes %}<div class="triage-item-notes">{{ s.notes }}</div>{% endif %}
       </div>
@@ -85,66 +78,47 @@
     </div>
     {% endif %}
 
-    {# ── External resources ── #}
     {% if analysis.external_resources %}
     <div class="triage-section">
-      <div class="triage-section-head">
-        <span class="triage-section-icon">🔗</span>
-        <h3>External Resources</h3>
-        <span class="dim small">{{ analysis.external_resources|length }} found</span>
-      </div>
+      <div class="triage-section-head"><h3>External resources</h3><span class="dim">{{ analysis.external_resources|length }} found</span></div>
       {% for r in analysis.external_resources %}
       <div class="triage-item">
         <span class="tag">{{ r.type }}</span>
-        <span class="triage-item-url dim">{{ r.url }}</span>
+        <span class="triage-item-url">{{ r.url }}</span>
       </div>
       {% endfor %}
     </div>
     {% endif %}
 
-    {# ── Tracking pixels ── #}
     {% if analysis.tracking_pixels %}
     <div class="triage-section">
-      <div class="triage-section-head">
-        <span class="triage-section-icon">👁</span>
-        <h3>Tracking Pixels</h3>
-        <span class="dim small">{{ analysis.tracking_pixels|length }} found</span>
-      </div>
+      <div class="triage-section-head"><h3>Tracking pixels</h3><span class="dim">{{ analysis.tracking_pixels|length }} found</span></div>
       {% for p in analysis.tracking_pixels %}
       <div class="triage-item">
         <span class="tag tag-medium">pixel</span>
-        <span class="triage-item-url dim">{{ p.src }}</span>
-        <span class="dim small">{{ p.width }}×{{ p.height }}</span>
+        <span class="triage-item-url">{{ p.src }}</span>
+        <span class="dim">{{ p.width }}×{{ p.height }}</span>
       </div>
       {% endfor %}
     </div>
     {% endif %}
 
-    {# ── Forms ── #}
     {% if analysis.forms %}
     <div class="triage-section">
-      <div class="triage-section-head">
-        <span class="triage-section-icon">📋</span>
-        <h3>Forms</h3>
-        <span class="dim small">{{ analysis.forms|length }} found</span>
-      </div>
+      <div class="triage-section-head"><h3>Forms</h3><span class="dim">{{ analysis.forms|length }} found</span></div>
       {% for f in analysis.forms %}
       <div class="triage-item">
         <span class="tag">{{ f.method or 'GET' }}</span>
-        <span class="triage-item-url dim">{{ f.action or '(no action)' }}</span>
-        <span class="dim small">{{ f.inputs|length }} inputs</span>
+        <span class="triage-item-url">{{ f.action or '(no action)' }}</span>
+        <span class="dim">{{ f.inputs|length }} inputs</span>
       </div>
       {% endfor %}
     </div>
     {% endif %}
 
-    {# ── Indicators ── #}
     {% if analysis.indicators %}
     <div class="triage-section">
-      <div class="triage-section-head">
-        <span class="triage-section-icon">⚠</span>
-        <h3>Indicators</h3>
-      </div>
+      <div class="triage-section-head"><h3>Indicators</h3></div>
       {% for i in analysis.indicators %}
       <div class="triage-item">
         <span class="tag tag-{{ i.severity or 'medium' }}">{{ i.severity or 'info' }}</span>
@@ -157,9 +131,8 @@
   {% else %}
     <section class="panel triage-empty">
       <div class="empty-state">
-        <div class="empty-icon">◇</div>
         <div class="empty-title">No analysis yet</div>
-        <p class="empty-desc">Upload an HTML file to begin triage.</p>
+        <p class="empty-desc">Upload an HTML file to begin triage</p>
       </div>
     </section>
   {% endif %}
