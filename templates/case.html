@@ -2,23 +2,44 @@
 {% block title %}{{ token.token_id }} · BEACONLAB{% endblock %}
 {% block content %}
 
-<section class="panel case-hdr">
-  <div class="panel-head">
+<div class="page-header">
+  <div class="page-header-left">
     <div>
-      <div class="mono dim small">{{ token.token_id }}</div>
-      <h1>{{ token.label or 'Untitled' }}</h1>
-    </div>
-    <div class="panel-actions">
-      <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">↓ .html</a>
-      <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">back</a>
+      <span class="mono dim small">{{ token.token_id }}</span>
+      <h1 class="page-title">{{ token.label or 'Untitled' }}</h1>
     </div>
   </div>
+  <div class="page-header-actions">
+    <a class="btn btn-primary" href="{{ url_for('download', token_id=token.token_id) }}">↓ .html</a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← back</a>
+  </div>
+</div>
+
+{# ── Stats strip for this case ── #}
+<div class="stats-strip">
+  <div class="stat-card">
+    <div class="stat-label">STATUS</div>
+    <div class="stat-value stat-value--primary">{{ 'HOT' if sessions else 'COLD' }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">OPENS</div>
+    <div class="stat-value">{{ sessions|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">BEACONS</div>
+    <div class="stat-value">{{ token.beacons.split(',')|length if token.beacons else 0 }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">COVER</div>
+    <div class="stat-value" style="font-size:18px">{{ token.cover }}</div>
+  </div>
+</div>
+
+<section class="panel case-hdr">
   <div class="case-meta-row">
     <span><b>Target</b> {{ token.target or '—' }}</span>
-    <span><b>Cover</b> {{ token.cover }}</span>
     <span><b>Created</b> <span class="mono">{{ token.created_at[:16].replace('T',' ') }} UTC</span></span>
-    <span><b>Beacons</b> <span class="mono">{{ token.beacons.split(',')|length }}</span></span>
-    <span><b>Opens</b> <span class="pill {{ 'pill-hot' if sessions else 'pill-cold' }}">{{ sessions|length }}</span></span>
+    <span><b>Techniques</b> <span class="mono">{{ token.beacons }}</span></span>
   </div>
 </section>
 
@@ -41,7 +62,10 @@
 
 <section class="panel">
   <div class="panel-head">
-    <h2>OPENS <span class="dim">— {{ sessions|length }}</span></h2>
+    <div class="panel-head-left">
+      <h2>OPENS</h2>
+      <span class="dim small" style="margin-left:8px">{{ sessions|length }} sessions</span>
+    </div>
     <div class="mono small dim">auto-refresh 15s</div>
   </div>
 
@@ -89,8 +113,6 @@
           <div>{{ s.hit_count }} hit{{ 's' if s.hit_count != 1 else '' }}</div>
         </div>
       </div>
-
-      {# --- Render each signal type ONCE using s.signals (deduplicated) --- #}
 
       {% set sig = s.signals %}
 
@@ -185,7 +207,11 @@
     </article>
     {% endfor %}
   {% else %}
-    <p class="empty dim">No opens yet — share the link above.</p>
+    <div class="empty-state">
+      <div class="empty-icon">◇</div>
+      <p class="empty-title">No opens yet</p>
+      <p class="empty-desc">Share the link above to start collecting intelligence.</p>
+    </div>
   {% endif %}
 </section>
 

@@ -110,6 +110,7 @@ select:focus-visible, .btn:focus-visible, .bcard:focus-within, [tabindex]:focus-
   transition: opacity 0.12s var(--ease), border-color 0.12s var(--ease);
 }
 .topnav a:hover { opacity: 1; text-decoration: none; border-bottom-color: var(--paper); }
+.topnav a.topnav-active { opacity: 1; border-bottom-color: var(--paper); }
 
 /* ------------------ layout ------------------ */
 .wrap {
@@ -636,6 +637,26 @@ select:focus-visible, .btn:focus-visible, .bcard:focus-within, [tabindex]:focus-
 /* =================================================================
    RESPONSIVE
    ================================================================= */
+
+/* =================================================================
+   PAGE HEADERS — consistent across all pages
+   ================================================================= */
+
+.page-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 20px; gap: 16px; flex-wrap: wrap;
+}
+.page-header-left { display: flex; flex-direction: column; gap: 2px; }
+.page-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 22px; font-weight: 600; letter-spacing: 1.5px;
+  color: var(--burgundy); margin: 0;
+}
+.page-subtitle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; color: var(--ink-dim); letter-spacing: 0.5px;
+}
+.page-header-actions { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
 
 /* =================================================================
    OPS CONSOLE — dashboard stats, activity log, filter chips

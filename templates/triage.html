@@ -2,10 +2,18 @@
 {% block title %}DFIR Triage · BEACONLAB{% endblock %}
 {% block content %}
 
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">DFIR TRIAGE</h1>
+    <span class="page-subtitle">Analyse suspect HTML for beacons, smuggling and exfiltration</span>
+  </div>
+</div>
+
 <section class="panel">
   <div class="panel-head">
-    <h1>DFIR TRIAGE</h1>
-    <div class="dim">analyse suspect HTML for beacons + smuggling</div>
+    <div class="panel-head-left">
+      <h2>SUBMIT SAMPLE</h2>
+    </div>
   </div>
 
   <form method="POST" enctype="multipart/form-data" class="form">
@@ -19,6 +27,7 @@
     </label>
     <div class="form-actions">
       <button class="btn btn-primary" type="submit">ANALYSE</button>
+      <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">cancel</a>
     </div>
   </form>
 </section>
@@ -26,7 +35,9 @@
 {% if result %}
 <section class="panel">
   <div class="panel-head">
-    <h2>REPORT</h2>
+    <div class="panel-head-left">
+      <h2>REPORT</h2>
+    </div>
     <span class="verdict verdict-{{ result.verdict[0]|lower }}">
       {{ result.verdict[0] }} — {{ result.verdict[1] }}
     </span>
@@ -41,8 +52,14 @@
 </section>
 
 <section class="panel">
-  <h3>BEACONS — {{ result.beacons|length }}</h3>
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <h2>BEACONS</h2>
+      <span class="dim small" style="margin-left:8px">{{ result.beacons|length }} found</span>
+    </div>
+  </div>
   {% if result.beacons %}
+  <div class="tbl-wrap">
   <table class="tbl">
     <thead>
       <tr><th>HOST</th><th>PATH</th><th>KINDS</th><th>UNIQUE PARAM</th><th>FLAG</th></tr>
@@ -62,13 +79,21 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-    <p class="empty dim">No external references found.</p>
+    <div class="empty-state empty-state--small">
+      <p class="empty-desc dim">No external references found.</p>
+    </div>
   {% endif %}
 </section>
 
 <section class="panel">
-  <h3>JS BEHAVIOURS — {{ result.js_behaviours|length }}</h3>
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <h2>JS BEHAVIOURS</h2>
+      <span class="dim small" style="margin-left:8px">{{ result.js_behaviours|length }} detected</span>
+    </div>
+  </div>
   {% if result.js_behaviours %}
     <div class="chips">
     {% for b in result.js_behaviours %}
@@ -76,18 +101,25 @@
     {% endfor %}
     </div>
   {% else %}
-    <p class="empty dim">No suspicious JS calls detected.</p>
+    <div class="empty-state empty-state--small">
+      <p class="empty-desc dim">No suspicious JS calls detected.</p>
+    </div>
   {% endif %}
 </section>
 
 <section class="panel">
-  <h3>HTML SMUGGLING</h3>
+  <div class="panel-head">
+    <div class="panel-head-left">
+      <h2>HTML SMUGGLING</h2>
+    </div>
+  </div>
   {% if result.smuggling_signals %}
-    <div class="chips">
+    <div class="chips" style="margin-bottom:12px">
       {% for s in result.smuggling_signals %}<span class="chip chip-hot">{{ s }}</span>{% endfor %}
     </div>
   {% endif %}
   {% if result.smuggling_blobs %}
+    <div class="tbl-wrap">
     <table class="tbl">
       <thead>
         <tr><th>BLOB (preview)</th><th>SIZE</th><th>MAGIC</th><th>LIKELY</th><th>SHA-256</th></tr>
@@ -104,9 +136,12 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
   {% endif %}
   {% if not result.smuggling_signals and not result.smuggling_blobs %}
-    <p class="empty dim">No smuggling indicators.</p>
+    <div class="empty-state empty-state--small">
+      <p class="empty-desc dim">No smuggling indicators.</p>
+    </div>
   {% endif %}
 </section>
 {% endif %}

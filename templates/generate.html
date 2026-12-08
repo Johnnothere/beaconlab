@@ -2,6 +2,14 @@
 {% block title %}New Token · BEACONLAB{% endblock %}
 {% block content %}
 
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">NEW TOKEN</h1>
+    <span class="page-subtitle">Configure beacons and generate a lure document</span>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('dashboard') }}">← back to cases</a>
+</div>
+
 <form method="POST" class="gen-layout" enctype="multipart/form-data" id="genform">
 <input type="hidden" name="mode" id="mode-field" value="create">
 

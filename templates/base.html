@@ -16,10 +16,10 @@
     <span class="brand-tag">// tracking pixel research environment</span>
   </div>
   <nav class="topnav">
-    <a href="{{ url_for('dashboard') }}">CASE FILES</a>
-    <a href="{{ url_for('generate') }}">NEW TOKEN</a>
-    <a href="{{ url_for('triage') }}">DFIR TRIAGE</a>
-    <a href="{{ url_for('api_hits') }}">API</a>
+    <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint in ('dashboard',) %}topnav-active{% endif %}">CASE FILES</a>
+    <a href="{{ url_for('generate') }}" class="{% if request.endpoint == 'generate' %}topnav-active{% endif %}">NEW TOKEN</a>
+    <a href="{{ url_for('triage') }}" class="{% if request.endpoint == 'triage' %}topnav-active{% endif %}">DFIR TRIAGE</a>
+    <a href="{{ url_for('api_hits') }}" class="{% if request.endpoint == 'api_hits' %}topnav-active{% endif %}">API</a>
   </nav>
 </header>
 
