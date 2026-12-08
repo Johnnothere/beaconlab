@@ -2,15 +2,51 @@
 {% block title %}Case Files · BEACONLAB{% endblock %}
 {% block content %}
 
+{# ── Stats strip ── #}
+<div class="stats-strip">
+  <div class="stat-card">
+    <div class="stat-label">ACTIVE TOKENS</div>
+    <div class="stat-value stat-value--primary">{{ tokens|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">TOTAL HITS</div>
+    <div class="stat-value">{{ tokens|sum(attribute='hit_count') }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">UNIQUE IPs</div>
+    <div class="stat-value">{{ unique_ips if unique_ips is defined else '—' }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">LAST HIT</div>
+    {% if recent_hits %}
+    <div class="stat-value stat-value--accent">{{ recent_hits[0].ts[11:16] }}</div>
+    <div class="stat-sub">{{ recent_hits[0].ts[:10] }}</div>
+    {% else %}
+    <div class="stat-value stat-value--dim">—</div>
+    {% endif %}
+  </div>
+</div>
+
+{# ── Registry panel ── #}
 <section class="panel">
   <div class="panel-head">
-    <h1>CASE REGISTRY</h1>
+    <div class="panel-head-left">
+      <h1>CASE REGISTRY</h1>
+      {% if tokens %}
+      <div class="filter-chips">
+        <span class="chip chip-active">All {{ tokens|length }}</span>
+        <span class="chip">Hot</span>
+        <span class="chip">Cold</span>
+      </div>
+      {% endif %}
+    </div>
     <div class="panel-actions">
       <a class="btn btn-primary" href="{{ url_for('generate') }}">＋ new token</a>
     </div>
   </div>
 
   {% if tokens %}
+  <div class="tbl-wrap">
   <table class="tbl">
     <thead>
       <tr>
@@ -35,45 +71,48 @@
         <td class="col-count"><span class="pill {{ 'pill-hot' if t.hit_count else 'pill-cold' }}">{{ t.hit_count }}</span></td>
         <td class="mono small dim">{{ t.created_at[:16].replace('T',' ') }}</td>
         <td class="col-actions">
-          <a class="btn btn-sm" href="{{ url_for('case', token_id=t.token_id) }}">open</a>
+          <a class="btn btn-sm" href="{{ url_for('case', token_id=t.token_id) }}">VIEW</a>
           <a class="btn btn-sm btn-ghost" href="{{ url_for('download', token_id=t.token_id) }}">.html</a>
         </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   {% else %}
-    <p class="empty">No tokens yet. <a href="{{ url_for('generate') }}">Generate the first one →</a></p>
+    <div class="empty-state">
+      <div class="empty-icon">◆</div>
+      <p class="empty-title">No tokens yet</p>
+      <p class="empty-desc">Create a tracking pixel to start collecting intelligence.</p>
+      <a class="btn btn-primary" href="{{ url_for('generate') }}">Generate the first one →</a>
+    </div>
   {% endif %}
 </section>
 
+{# ── Activity panel ── #}
 <section class="panel">
   <div class="panel-head">
-    <h2>RECENT ACTIVITY <span class="dim">— last 25 hits</span></h2>
+    <div class="panel-head-left">
+      <h2>RECENT ACTIVITY</h2>
+      <span class="dim small">last 25 hits</span>
+    </div>
   </div>
   {% if recent_hits %}
-  <table class="tbl tbl-tight">
-    <thead>
-      <tr>
-        <th>TS (UTC)</th><th>TOKEN</th><th>TYPE</th><th>IP</th>
-        <th>UA</th><th>REF</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for h in recent_hits %}
-      <tr>
-        <td class="mono small dim">{{ h.ts[:19] }}</td>
-        <td class="mono small"><a href="{{ url_for('case', token_id=h.token_id) }}">{{ h.token_id }}</a></td>
-        <td><span class="tag tag-{{ h.hit_type }}">{{ h.hit_type }}</span></td>
-        <td class="mono small">{{ h.ip }}</td>
-        <td class="truncate small" title="{{ h.user_agent }}">{{ h.user_agent[:50] }}</td>
-        <td class="truncate small dim" title="{{ h.referer }}">{{ h.referer[:30] if h.referer else '—' }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="activity-log">
+    {% for h in recent_hits %}
+    <div class="activity-row">
+      <span class="activity-ts mono small dim">{{ h.ts[11:19] }}</span>
+      <span class="activity-token mono small"><a href="{{ url_for('case', token_id=h.token_id) }}">{{ h.token_id }}</a></span>
+      <span class="activity-ip mono small">{{ h.ip }}</span>
+      <span class="activity-ua truncate small dim" title="{{ h.user_agent }}">{{ h.user_agent[:50] }}</span>
+      <span class="activity-type"><span class="tag tag-{{ h.hit_type }}">{{ h.hit_type }}</span></span>
+    </div>
+    {% endfor %}
+  </div>
   {% else %}
-    <p class="empty dim">Awaiting first hit.</p>
+    <div class="empty-state empty-state--small">
+      <p class="empty-desc dim">Awaiting first hit.</p>
+    </div>
   {% endif %}
 </section>
 

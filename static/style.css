@@ -637,7 +637,113 @@ select:focus-visible, .btn:focus-visible, .bcard:focus-within, [tabindex]:focus-
    RESPONSIVE
    ================================================================= */
 
+/* =================================================================
+   OPS CONSOLE — dashboard stats, activity log, filter chips
+   ================================================================= */
+
+/* ── Stats strip ── */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+}
+.stat-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; letter-spacing: 1.5px;
+  color: var(--ink-dim);
+  margin-bottom: 6px;
+}
+.stat-value {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 28px; font-weight: 600;
+  color: var(--ink);
+  line-height: 1.1;
+}
+.stat-value--primary { color: var(--burgundy); }
+.stat-value--accent { color: var(--accent); }
+.stat-value--dim { color: var(--ink-dim); }
+.stat-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: var(--ink-dim);
+  margin-top: 2px;
+}
+
+/* ── Filter chips ── */
+.filter-chips { display: flex; gap: 4px; margin-left: 12px; }
+.filter-chips .chip {
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-dim);
+  cursor: pointer;
+  transition: all 0.12s var(--ease);
+}
+.filter-chips .chip:hover { border-color: var(--burgundy); color: var(--burgundy); }
+.filter-chips .chip-active {
+  background: var(--burgundy); border-color: var(--burgundy);
+  color: var(--paper); font-weight: 600;
+}
+
+/* ── Panel head with chips ── */
+.panel-head-left {
+  display: flex; align-items: center; gap: 0;
+  flex: 1; min-width: 0;
+}
+
+/* ── Empty states ── */
+.empty-state {
+  padding: 48px 24px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.empty-state--small { padding: 30px 24px; }
+.empty-icon {
+  font-size: 32px; color: var(--line);
+  margin-bottom: 4px;
+}
+.empty-title {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 14px; font-weight: 600; letter-spacing: 1px;
+  color: var(--ink);
+  margin: 0;
+}
+.empty-desc {
+  font-size: 13px; color: var(--ink-dim);
+  margin: 0 0 8px;
+  max-width: 320px;
+}
+
+/* ── Activity log ── */
+.activity-log {
+  display: flex; flex-direction: column; gap: 0;
+}
+.activity-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 0.1s var(--ease);
+}
+.activity-row:last-child { border-bottom: none; }
+.activity-row:hover { background: var(--bg-alt); }
+.activity-ts { width: 64px; flex-shrink: 0; }
+.activity-token { width: 72px; flex-shrink: 0; }
+.activity-ip { width: 130px; flex-shrink: 0; }
+.activity-ua { flex: 1; min-width: 0; }
+.activity-type { flex-shrink: 0; }
+
+/* ── Responsive: stats strip ── */
 @media (max-width: 900px) {
+  .stats-strip { grid-template-columns: repeat(2, 1fr); }
   .gen-layout { grid-template-columns: 1fr; }
   .gen-aside { border-right: none; border-bottom: 1px solid var(--line); }
 }
@@ -648,6 +754,8 @@ select:focus-visible, .btn:focus-visible, .bcard:focus-within, [tabindex]:focus-
   .wrap { padding: 0 14px; margin: 16px auto; }
   .panel { padding: 16px 16px; }
   .panel-head { align-items: flex-start; }
+  .panel-head-left { flex-direction: column; gap: 8px; }
+  .filter-chips { margin-left: 0; }
   .meta-grid, .intel-grid { grid-template-columns: 1fr; }
   .scard-grid { flex-direction: column; }
   .sg-cell { max-width: none; border-right: none; border-bottom: 1px solid var(--line); }
@@ -655,6 +763,9 @@ select:focus-visible, .btn:focus-visible, .bcard:focus-within, [tabindex]:focus-
   .sig-row { flex-direction: column; gap: 4px; }
   .deploy-right { align-items: flex-start; }
   .case-meta-row { gap: 6px 16px; }
+  .activity-row { flex-wrap: wrap; }
+  .activity-ip { width: auto; }
+  .activity-ua { width: 100%; }
 }
 
 @media (max-width: 480px) {

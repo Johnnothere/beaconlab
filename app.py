@@ -277,7 +277,8 @@ def dashboard():
     for t in tokens:
         t.hit_count = Hit.query.filter_by(token_id=t.token_id).count()
     recent_hits = Hit.query.order_by(Hit.ts.desc()).limit(25).all()
-    return render_template("dashboard.html", tokens=tokens, recent_hits=recent_hits)
+    unique_ips = db.session.query(Hit.ip).distinct().count()
+    return render_template("dashboard.html", tokens=tokens, recent_hits=recent_hits, unique_ips=unique_ips)
 
 
 @app.route("/generate", methods=["GET", "POST"])
